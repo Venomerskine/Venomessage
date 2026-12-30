@@ -4,8 +4,8 @@ import jwt from "jsonwebtoken";
 
 export const createUser = async (req, res) => {
     try {
-        const {username, names, email, phone, profilePic, password} = req.body
-        if(!username || !names || !email || !phone || !profilePic || !password) {
+        const {username, names, phone, profilePic, password} = req.body
+        if(!username || !names || !username || !phone || !profilePic || !password) {
             return res.status(400).json({
                 message: "All fields are required"
             });
@@ -13,13 +13,13 @@ export const createUser = async (req, res) => {
 
         const existingUser = await prisma.user.findUnique({
             where: {
-                email
+                username
             }
         });
 
         if(existingUser) {
             return res.status(409).json({
-                message: "An account with this email already exists"
+                message: "An account with this username already exists"
             });
         };
 
@@ -29,7 +29,7 @@ export const createUser = async (req, res) => {
             data: {
                 username,
                 names,
-                email,
+                username,
                 phone,
                 profilePic,
                 passwordHash
@@ -55,7 +55,6 @@ export const createUser = async (req, res) => {
                 id: user.id,
                 username: user.username,
                 names: user.names,
-                email: user.email,
                 phone: user.phone,
                 profilePic: user.profilePic,
                 createdAt: user.createdAt
@@ -79,22 +78,22 @@ export const createUser = async (req, res) => {
 
 export const loginUser = async (req, res) => {
     try {
-        const {email, password} = req.body
-        if(!email || !password) {
+        const {username, password} = req.body
+        if(!username || !password) {
             return res.status(400).json({
-                message: "Email and password are required"
+                message: "username and password are required"
             });
         };
 
         const user = await prisma.user.findUnique({
             where: {
-                email
+                username
             }
         });
 
         if(!user) {
             return res.status(401).json({
-                message: "Invalid email or password"
+                message: "Invalid username or password"
             });
         };
 
@@ -102,7 +101,7 @@ export const loginUser = async (req, res) => {
 
         if(!isPasswordValid) {
             return res.status(401).json({
-                message: "Invalid email or password"
+                message: "Invalid username or password"
             });
         };
 
@@ -126,7 +125,6 @@ export const loginUser = async (req, res) => {
                 id: user.id,
                 username: user.username,
                 names: user.names,
-                email: user.email,
                 phone: user.phone,
                 profilePic: user.profilePic,
                 createdAt: user.createdAt
