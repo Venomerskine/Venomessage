@@ -76,3 +76,67 @@ export const createUser = async (req, res) => {
         });
     };
 };
+
+export const loginUser = async (req, res) => {
+    try {
+        const {email, password} = req.body
+        if(!email || !password) {
+            return res.status(400).json({
+                message: "Email and password are required"
+            });
+        };
+
+        const user = await prisma.user.findUnique({
+            where: {
+                email
+            }
+        });
+
+        if(!user) {
+            return res.status(401).json({
+                message: "Invalid email or password"
+            });
+        };
+
+        const isPasswordValid = await bcrypt.compare(password, user.passwordHash)
+
+        if(!isPasswordValid) {
+            return res.status(401).json({
+                message: "Invalid email or password"
+            });
+        };
+
+        const token = jwt.sign(
+            {sub: user.id},
+            process.env.JWT_SECRET,
+            {expiresIn: "1d"}
+        );
+
+        res.cookie("token", token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "strict",
+            maxAge: 24 * 60 * 60 * 1000,
+        })
+
+        return res.status(200).json({
+            success: true,
+            message: "Login successful",
+            user: {
+                id: user.id,
+                username: user.username,
+                names: user.names,
+                email: user.email,
+                phone: user.phone,
+                profilePic: user.profilePic,
+                createdAt: user.createdAt
+            }
+        })
+    } catch (err) {
+        console.error("Error logging in user: ", err)
+        return res.status(500).json({
+            success: false,
+            message: "an internal server error occured, Login failed"
+        });
+    }
+}
