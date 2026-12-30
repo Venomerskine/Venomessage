@@ -1,12 +1,29 @@
 import bcrypt from "bcrypt";
-import prisma from "../prisma/client.js";
+import prisma from "../lib/prisma.js"
 import jwt from "jsonwebtoken";
 
-export const creatUser = async (req, res) => {
+export const createUser = async (req, res) => {
     try {
-        const {username, names, email, phone, profilePicture, password} = req.body
+        const {username, names, email, phone, profilePic, password} = req.body
+        if(!username || !names || !email || !phone || !profilePic || !password) {
+            return res.status(400).json({
+                message: "All fields are required"
+            });
+        };
 
-        const hashedPassword = await bcrypt.hash(password, 12)
+        const existingUser = await prisma.user.findUnique({
+            where: {
+                email
+            }
+        });
+
+        if(existingUser) {
+            return res.status(409).json({
+                message: "An account with this email already exists"
+            });
+        };
+
+        const passwordHash = await bcrypt.hash(password, 12)
 
         const user = await prisma.user.create({
             data: {
@@ -14,8 +31,8 @@ export const creatUser = async (req, res) => {
                 names,
                 email,
                 phone,
-                profilePicture,
-                hashedPassword
+                profilePic,
+                passwordHash
             },
         })
 
@@ -33,14 +50,14 @@ export const creatUser = async (req, res) => {
         })
 
         return res.status(201).json({
-            message: "Account created succesfully",
+            message: "Account created successfully",
             user: {
                 id: user.id,
                 username: user.username,
                 names: user.names,
                 email: user.email,
                 phone: user.phone,
-                profilePicture: user.profilePicture,
+                profilePic: user.profilePic,
                 createdAt: user.createdAt
             }
         })
@@ -48,9 +65,9 @@ export const creatUser = async (req, res) => {
     } catch (err) {
         console.error("Error creating user: ", err)
 
-        if(err.code === "p2002") {
+        if(err.code === "P2002") {
             return res.status(409).json({
-                message: "An account with these details already exits"
+                message: "An account with these details already exists"
             });
         };
 
