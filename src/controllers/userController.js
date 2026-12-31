@@ -138,3 +138,40 @@ export const loginUser = async (req, res) => {
         });
     }
 }
+
+export const getUser = async (req, res) => {
+    try {
+        const userId = req.userId;
+
+        const user = await prisma.user.findUnique({
+            where: {
+                id: userId
+            }
+        });
+
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "User retrieved successfully",
+            user: {
+                id: user.id,
+                username: user.username,
+                names: user.names,
+                phone: user.phone,
+                profilePic: user.profilePic,
+                createdAt: user.createdAt
+            }
+        });
+    } catch (err) {
+        console.error("Error retrieving user: ", err);
+        return res.status(500).json({
+            success: false,
+            message: "An internal server error occurred, could not retrieve user"
+        });
+    }
+}
