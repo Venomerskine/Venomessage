@@ -1,5 +1,5 @@
 import express from "express";
-import { createMessage, updateMessage } from "../controllers/messageContoller";
+import { createMessage, updateMessage } from "../controllers/messageContoller.js";
 
 const router = express.Router();
 
