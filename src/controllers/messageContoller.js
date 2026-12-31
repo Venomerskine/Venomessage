@@ -46,3 +46,68 @@ export const createMessage = async(req, res) => {
 
     }
 }
+
+export const updateMessage = async(req, res) => {
+
+    try {
+        const conversationId = req.params.conversationId
+        const messageId = req.params.messageId
+        const userId = req.user.id
+        const {text, image} = req.body
+
+        if (!text && !image) {
+            return res.status(400).json({
+                message: "Either text or image is required"
+            })
+        }
+
+        const conversation = await prisma.conversation.findUnique({
+            where: {
+                id: conversationId
+            }
+        })
+
+        if (!conversation) {
+            return res.status(404).json({
+                message: "Conversation not found"
+            })
+        }
+
+        const message = await prisma.message.findUnique({
+            where: {
+                id: messageId
+            }
+        })
+
+        if (!message) {
+            return res.status(404).json({
+                message: "Message not found"
+            })
+        }
+
+        if (message.sendersId !== userId) {
+            return res.status(403).json({
+                message: "You are not authorized to update this message"
+            })
+        }
+
+        const updatedMessage = await prisma.message.update({
+            where: {
+                id: messageId
+            },
+            data: {
+                text,
+                image
+            }
+        })
+
+        res.status(200).json({
+            message: "Message updated successfully",
+            data: updatedMessage
+        })
+    } catch (err) {
+        res.status(500).json({
+            message: "Failed to update message"
+        })
+    }
+}
