@@ -1,5 +1,48 @@
 import prisma from "../config/prisma.js";
 
+const conversationSelect = {
+    id: true,
+    type: true,
+    title: true,
+    createdAt: true,
+
+    participants: {
+        select: {
+            id: true,
+            userId: true,
+            role: true,
+            user: {
+                select: {
+                    id: true,
+                    username: true
+                }
+            }
+        }
+    },
+
+    messages: {
+        orderBy: {
+            createdAt: "desc"
+        },
+        select: {
+            id: true,
+            senderId: true,
+            conversationId: true,
+            text: true,
+            image: true,
+            createdAt: true,
+
+            sender: {
+                select: {
+                    id: true,
+                    username: true
+                }
+            }
+        }
+    }
+
+
+} 
 
 export const createMessage = async(req, res) => {
 
@@ -118,6 +161,85 @@ export const updateMessage = async(req, res) => {
     } catch (err) {
         res.status(500).json({
             message: "Failed to update message"
+        })
+    }
+}
+
+
+export const createDirectConversation = async(req, res) => {
+
+    try {
+
+        const userId = req.userId
+        const {recipientId} = req.body
+
+        if (!recipientId) {
+            return res.status(400).json({
+                message: "recipientId is required"
+            })
+        }
+
+        if (recipientId === userId) {
+            return res.status(400).json({
+                message: "You cannot create a conversation with yourself"
+            })
+        }
+
+        const directKey = [userId, recipientId].sort((a,b) => a - b).join("-")
+
+        const existingConversation = await prisma.conversation.findUnique({
+            where: {
+                directKey
+            }
+        })
+
+        if (existingConversation) {
+            return res.status(200).json({
+                message: "Conversation already exists",
+                conversation: existingConversation
+            })
+        }
+
+        const conversation = await prisma.conversation.create({
+            data: {
+                directKey,
+                type: "DIRECT",
+                participants: {
+                    create: [
+                        {userid: userId},
+                        {userid: recipientId}
+                    ]
+                }
+            }
+        })
+
+        res.status(201).json({
+            message: "Conversation created successfully",
+            conversation
+        })
+    } catch (err) {
+
+        if (err.code === "P2002") {
+            const directKey = [req.userId, req.body.recipientId].sort((a,b) => a - b).join("-")
+            const existingConversation = await prisma.conversation.findUnique({
+                where: {
+                    directKey
+                },
+                select: conversationSelect
+            })
+
+            if (existingConversation) {
+                return res.status(200).json({
+                    message: "Conversation already exists",
+                    conversation: existingConversation
+                })
+            }
+
+            console.error("Error creating conversation: ", err)
+        }
+
+        res.status(500).json({
+            message: "Failed to create conversation"
         })
     }
 }
