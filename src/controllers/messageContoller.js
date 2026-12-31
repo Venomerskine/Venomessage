@@ -54,8 +54,8 @@ export const createMessage = async(req, res) => {
 export const updateMessage = async(req, res) => {
 
     try {
-        const conversationId = req.params.conversationId
-        const messageId = req.params.messageId
+        const {conversationId} = Number(req.params)
+        const {messageId} = Number(req.params.messageId)
         const userId = req.userId 
         const {text, image} = req.body
 
@@ -94,7 +94,7 @@ export const updateMessage = async(req, res) => {
                 message: "You are not authorized to update this message"
             })
         }
-        
+
         if (message.conversationId !== conversationId) {
             return res.status(400).json({
                 message: "Message does not belong to this conversation"
