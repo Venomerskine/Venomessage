@@ -193,7 +193,14 @@ export const updateUser = async (req, res) => {
         return res.status(200).json({
             success: true,
             message: "User updated successfully",
-            user: updatedUser
+            user: {
+                id: updatedUser.id,
+                username: updatedUser.username,
+                names: updatedUser.names,
+                phone: updatedUser.phone,
+                profilePic: updatedUser.profilePic,
+                createdAt: updatedUser.createdAt
+            }
         });
     } catch (err) {
         console.error("Error updating user: ", err);
