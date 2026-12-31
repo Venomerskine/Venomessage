@@ -5,7 +5,7 @@ import jwt from "jsonwebtoken";
 export const createUser = async (req, res) => {
     try {
         const {username, names, phone, profilePic, password} = req.body
-        if(!username || !names || !username ||  !password) {
+        if(!username || !names ||  !password) {
             return res.status(400).json({
                 message: "All fields are required"
             });
@@ -29,7 +29,6 @@ export const createUser = async (req, res) => {
             data: {
                 username,
                 names,
-                username,
                 phone,
                 profilePic,
                 passwordHash
