@@ -1,8 +1,11 @@
+import prisma from "../config/prisma.js";
+
+
 export const createMessage = async(req, res) => {
 
     try {
 
-        const userId = req.user.id
+        const userId = req.userId 
         const {conversationId, text, image  } = req.body
         if (!conversationId) {
             return res.status(400).json({
@@ -18,18 +21,19 @@ export const createMessage = async(req, res) => {
 
         const message = await prisma.message.create({
             data: {
-                sendersId: userId,
+                senderId: userId,
+                conversationId,
                 text,
                 image
             },
 
             select: {
                 id: true,
-                sendersId: true,
+                senderId: true,
+                conversationId: true,
                 text: true,
                 image: true,
-                sentAt: true,
-                isRead: true,
+                createdAt: true,
             }
 
         })
@@ -52,7 +56,7 @@ export const updateMessage = async(req, res) => {
     try {
         const conversationId = req.params.conversationId
         const messageId = req.params.messageId
-        const userId = req.user.id
+        const userId = req.userId 
         const {text, image} = req.body
 
         if (!text && !image) {
@@ -85,7 +89,7 @@ export const updateMessage = async(req, res) => {
             })
         }
 
-        if (message.sendersId !== userId) {
+        if (message.senderId !== userId) {
             return res.status(403).json({
                 message: "You are not authorized to update this message"
             })
