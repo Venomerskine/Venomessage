@@ -7,5 +7,6 @@ router.post("/createUser", createUser);
 router.post("/loginUser", loginUser);
 router.get("/getUser", getUser);
 router.put("/updateUser", updateUser);
+router.delete("/deleteUser", deleteUser);
 
 export default router;

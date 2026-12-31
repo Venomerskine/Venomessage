@@ -204,3 +204,24 @@ export const updateUser = async (req, res) => {
         });
     }
 }
+
+export const deleteUser = async (req, res) => {
+    try {
+        const userId = req.userId;
+
+        await prisma.user.delete({
+            where: { id: userId }
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "User deleted successfully"
+        });
+    } catch (err) {
+        console.error("Error deleting user: ", err);
+        return res.status(500).json({
+            success: false,
+            message: "An internal server error occurred, could not delete user"
+        });
+    }
+}
