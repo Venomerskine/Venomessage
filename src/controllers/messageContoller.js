@@ -94,6 +94,12 @@ export const updateMessage = async(req, res) => {
                 message: "You are not authorized to update this message"
             })
         }
+        
+        if (message.conversationId !== conversationId) {
+            return res.status(400).json({
+                message: "Message does not belong to this conversation"
+            })
+        }
 
         const updatedMessage = await prisma.message.update({
             where: {
