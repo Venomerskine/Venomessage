@@ -6,5 +6,6 @@ const router = express.Router();
 router.post("/createUser", createUser);
 router.post("/loginUser", loginUser);
 router.get("/getUser", getUser);
+router.put("/updateUser", updateUser);
 
 export default router;

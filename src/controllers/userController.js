@@ -175,3 +175,32 @@ export const getUser = async (req, res) => {
         });
     }
 }
+
+export const updateUser = async (req, res) => {
+    try {
+        const userId = req.userId;
+        const { username, names, phone, profilePic } = req.body;
+
+        const updatedUser = await prisma.user.update({
+            where: { id: userId },
+            data: { 
+                username,
+                names,
+                phone,
+                profilePic
+            }
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "User updated successfully",
+            user: updatedUser
+        });
+    } catch (err) {
+        console.error("Error updating user: ", err);
+        return res.status(500).json({
+            success: false,
+            message: "An internal server error occurred, could not update user"
+        });
+    }
+}
