@@ -179,15 +179,34 @@ export const updateUser = async (req, res) => {
     try {
         const userId = req.userId;
         const { username, names, phone, profilePic } = req.body;
+        
+        if (!username && !names && !phone && !profilePic) {
+            return res.status(400).json({
+                success: false,
+                message: "At least one field (username, names, phone, profilePic) must be provided for update"
+            });
+        }
+
+        const existingUser = await prisma.user.findUnique({
+            where: { id: userId }
+        });
+
+        if (!existingUser) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+
+        const updatedData = {};
+        if (username) updatedData.username = username;
+        if (names) updatedData.names = names;
+        if (phone) updatedData.phone = phone;
+        if (profilePic) updatedData.profilePic = profilePic;
 
         const updatedUser = await prisma.user.update({
             where: { id: userId },
-            data: { 
-                username,
-                names,
-                phone,
-                profilePic
-            }
+            data: updatedData
         });
 
         return res.status(200).json({
@@ -202,7 +221,9 @@ export const updateUser = async (req, res) => {
                 createdAt: updatedUser.createdAt
             }
         });
-    } catch (err) {
+    }
+
+    catch (err) {
         console.error("Error updating user: ", err);
         return res.status(500).json({
             success: false,
