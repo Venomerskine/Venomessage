@@ -225,6 +225,14 @@ export const updateUser = async (req, res) => {
 
     catch (err) {
         console.error("Error updating user: ", err);
+
+        if (err.code === "P2002") {
+            return res.status(409).json({
+                success: false,
+                message: "An account with this username already exists"
+            });
+        }
+
         return res.status(500).json({
             success: false,
             message: "An internal server error occurred, could not update user"
