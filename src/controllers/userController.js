@@ -265,6 +265,17 @@ export const deleteUser = async (req, res) => {
     try {
         const userId = req.userId;
 
+        const existingUser = await prisma.user.findUnique({
+            where: { id: userId }
+        });
+
+        if (!existingUser) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+
         await prisma.user.delete({
             where: { id: userId }
         });
