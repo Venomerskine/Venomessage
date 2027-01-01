@@ -1,5 +1,5 @@
 import express from "express";
-import { createUser, loginUser, getUser, updateUser, deleteUser, logoutUser } from "../controllers/userController.js";
+import { createUser, loginUser, getUser, updateUser, deleteUser, logoutUser, deactivateUser } from "../controllers/userController.js";
 import { authenticateToken } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
@@ -10,5 +10,6 @@ router.get("/getUser", authenticateToken, getUser);
 router.put("/updateUser", authenticateToken, updateUser);
 router.delete("/deleteUser", authenticateToken, deleteUser);
 router.post("/logoutUser", authenticateToken, logoutUser);
+router.patch("/deactivateUser", authenticateToken, deactivateUser);
 
 export default router;
