@@ -292,3 +292,50 @@ export const deleteUser = async (req, res) => {
         });
     }
 }
+
+export const deactivateUser = async (req, res) => {
+    try {
+        const userId = req.userId;
+
+        const user = await prisma.user.findUnique({
+            where: { id: userId }
+        });
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+
+        if (!user.isActive) {
+            return res.status(400).json({
+                success: false,
+                message: "User account is already deactivated"
+            });
+        }
+
+        await prisma.user.update({
+            where: { id: userId },
+            data: {
+                isActive: false,
+                deletedAt: new Date()
+            }
+        });
+
+        res.clearCookie("token")
+
+        return res.status(200).json({
+            success: true,
+            message: "User account deactivated successfully"
+        });
+    } catch (err) {
+        console.error("Error deactivating user: ", err);
+
+        return res.status(500).json({
+            success: false,
+            message: "An internal server error occurred, could not deactivate user"
+        });
+
+    }
+}

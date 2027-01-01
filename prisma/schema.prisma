@@ -31,6 +31,8 @@ model User {
   profilePic   String?
   passwordHash String
   createdAt    DateTime @default(now())
+  isActive     Boolean  @default(true)
+  deletedAt    DateTime?
 
   memberships  ConversationParticipant[]
   sentMessages Message[] @relation("MessageSender")
