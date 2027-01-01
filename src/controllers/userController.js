@@ -201,8 +201,8 @@ export const updateUser = async (req, res) => {
         const updatedData = {};
         if (username) updatedData.username = username;
         if (names) updatedData.names = names;
-        if (phone) updatedData.phone = phone;
-        if (profilePic) updatedData.profilePic = profilePic;
+        if (phone !== undefined) updatedData.phone = phone;
+        if (profilePic !== undefined) updatedData.profilePic = profilePic;
 
         const updatedUser = await prisma.user.update({
             where: { id: userId },
