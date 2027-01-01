@@ -383,3 +383,100 @@ export const createGroupConversation = async(req, res) => {
         })
     }
 }
+
+export const addGroupParticipant = async(req, res) => {
+    try{
+        const userId = req.userId
+       const {conversationId} = req.params
+       const {participantIds} = req.body
+
+       if(!conversationId || !participantIds || !Array.isArray(participantIds) || participantIds.length === 0) {
+        return res.status(400).json({
+            message: "conversationId and participantId are required"
+        })
+       }
+
+       const conversation = await prisma.conversation.findUnique({
+        where: {
+            id: Number(conversationId)
+        },
+        select: {
+            id: true,
+            type: true,
+            participants: {
+                where: {
+                    userId
+                },
+                select: {
+                    role: true
+                }
+            }
+        }
+       })
+
+       if(!conversation) {
+        return res.status(404).json({
+            message: "Conversation not found"
+        })
+       }
+
+       if(conversation.type !== "GROUP") {
+        return res.status(400).json({
+            message: "Cannot add participants to a direct conversation"
+        })
+       }
+
+       const userParticipant = conversation.participants.find(p => p.userId === userId)
+
+       if(!userParticipant || userParticipant.role !== "ADMIN") {
+        return res.status(403).json({
+            message: "You are not authorized to add participants to this conversation"
+        })
+       }
+
+      if (!participantIds.every(id => Number.isInteger(id) && id > 0)) {
+        return res.status(400).json({
+            message: "Invalid participantIds"
+        })
+      }
+
+    const existingParticipants = await prisma.conversationParticipant.findMany({
+        where: {
+            conversationId,
+            userId: {
+                in: memberIds
+            }
+        },
+        select: {
+            userId: true
+        }
+    });
+
+    if (existingParticipants.length > 0) {
+        const existingParticipantIds = existingParticipants.map(p => p.userId);
+        return res.status(400).json({
+            message: "Some participants are already in the conversation",
+            existingParticipantIds
+        }); 
+    }
+
+    const addedParticipants = await prisma.conversationParticipant.createMany({
+        data: participantIds.map(id => ({
+            conversationId: Number(conversationId),
+            userId: id,
+            role: "MEMBER"
+        }))
+    });
+
+    res.status(200).json({
+        message: "Participants added successfully",
+        addedCount: addedParticipants.count
+    });
+
+    } catch (err) {
+        console.error("Error adding participants: ", err)
+        res.status(500).json({
+            message: "Failed to add participants"
+        })
+    }
+}
