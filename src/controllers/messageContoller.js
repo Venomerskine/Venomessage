@@ -97,10 +97,16 @@ export const createMessage = async(req, res) => {
 export const updateMessage = async(req, res) => {
 
     try {
-        const {conversationId} = Number(req.params)
-        const {messageId} = Number(req.params.messageId)
+        const conversationId = Number(req.params.conversationId)
+        const messageId = Number(req.params.messageId)
         const userId = req.userId 
         const {text, imageUrl} = req.body
+
+        if(!Nmumber.isInteger(conversationId) || !Number.isInteger(messageId)) {
+            return res.status(400).json({
+                message: "Invalid conversationId or messageId"
+            })
+        }
 
         if (!text && !imageUrl) {
             return res.status(400).json({
