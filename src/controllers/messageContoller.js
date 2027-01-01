@@ -292,3 +292,94 @@ export const createDirectConversation = async(req, res) => {
         })
     }
 }
+
+export const createGroupConversation = async(req, res) => {
+    try {
+        const userId = req.userId
+        const {title, imageUrl, participantIds} = req.body
+
+        if (!title) {
+            return res.status(400).json({
+                message: "title is required"
+            })
+        }
+
+        if (!participantIds || !Array.isArray(participantIds) || participantIds.length === 0) {
+            return res.status(400).json({
+                message: "participantIds is required and should be a non-empty array"
+            })
+        }
+
+        if (participantIds.includes(userId)) {
+            return res.status(400).json({
+                message: "You cannot add yourself as a participant"
+            })
+        }
+
+        const participants = await prisma.user.findMany({
+            where: {
+                id: {
+                    in: participantIds
+                }
+            },
+            select: {
+                id: true
+            }
+        })
+
+        if(users.length !== participantIds.length) {
+            return res.status(400).json({
+                message: "Some participantIds are invalid"
+            })
+        }
+        
+        const conversation = await prisma.conversation.create({
+            data: {
+                type: "GROUP",
+                title,
+                imageUrl,
+                participants: {
+                    create: [
+                        {
+                            userId,
+                            role: "ADMIN"
+                        },
+                        ...participantIds.map(id => ({
+                            userId: id,
+                            role: "MEMBER"
+                        }))
+                    ]
+                }
+
+            },
+
+            select: {
+                id: true,
+                type: true,
+                title: true,
+                imageUrl: true,
+                createdAt: true,
+
+                participants: {
+                    select: {
+                        userId: true,
+                        role: true,
+                        user: {
+                            select: {
+                                id: true,
+                                username: true,
+                                profilePic: true
+                            }
+                        }
+                    }
+                }   
+            }
+
+        })
+
+    } catch(err) {
+        res.status(500).json({
+            message: "Failed to create group conversation"
+        })
+    }
+}
