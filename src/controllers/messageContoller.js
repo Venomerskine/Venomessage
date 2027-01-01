@@ -129,7 +129,7 @@ export const updateMessage = async(req, res) => {
         const userId = req.userId 
         const {text, imageUrl} = req.body
 
-        if(!Nmumber.isInteger(conversationId) || !Number.isInteger(messageId)) {
+        if(!Number.isInteger(conversationId) || !Number.isInteger(messageId)) {
             return res.status(400).json({
                 message: "Invalid conversationId or messageId"
             })
