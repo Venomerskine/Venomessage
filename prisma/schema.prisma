@@ -69,7 +69,7 @@ model Message {
   id             Int      @id @default(autoincrement())
   conversationId Int
   senderId       Int
-  text           String
+  text           String?
   imageUrl       String?
   createdAt      DateTime @default(now())
   isEdited       Boolean  @default(false)
