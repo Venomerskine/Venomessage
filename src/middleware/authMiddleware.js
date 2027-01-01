@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-export const authenticateUser = async (req, res, next) => {
+export const authenticateToken = async (req, res, next) => {
     try {
         const token = req.cookies.token;
 
