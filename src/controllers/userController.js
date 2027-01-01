@@ -104,6 +104,12 @@ export const loginUser = async (req, res) => {
             });
         };
 
+        if (!user.isActive) {
+            return res.status(403).json({
+                message: "This account has been deactivated"
+            });
+        }
+
         const token = jwt.sign(
             {sub: user.id},
             process.env.JWT_SECRET,
