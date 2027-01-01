@@ -29,7 +29,7 @@ const conversationSelect = {
             senderId: true,
             conversationId: true,
             text: true,
-            image: true,
+            imageUrl: true,
             createdAt: true,
 
             sender: {
@@ -49,14 +49,14 @@ export const createMessage = async(req, res) => {
     try {
 
         const userId = req.userId 
-        const {conversationId, text, image  } = req.body
+        const {conversationId, text, imageUrl  } = req.body
         if (!conversationId) {
             return res.status(400).json({
                 message: "conversationId is required"
             })
         }
 
-        if (!text && !image) {
+        if (!text && !imageUrl) {
             return res.status(400).json({
                 message: "Either text or image is required"
             })
@@ -67,7 +67,7 @@ export const createMessage = async(req, res) => {
                 senderId: userId,
                 conversationId,
                 text,
-                image
+                imageUrl
             },
 
             select: {
@@ -75,7 +75,7 @@ export const createMessage = async(req, res) => {
                 senderId: true,
                 conversationId: true,
                 text: true,
-                image: true,
+                imageUrl: true,
                 createdAt: true,
             }
 
@@ -100,9 +100,9 @@ export const updateMessage = async(req, res) => {
         const {conversationId} = Number(req.params)
         const {messageId} = Number(req.params.messageId)
         const userId = req.userId 
-        const {text, image} = req.body
+        const {text, imageUrl} = req.body
 
-        if (!text && !image) {
+        if (!text && !imageUrl) {
             return res.status(400).json({
                 message: "Either text or image is required"
             })
@@ -150,7 +150,7 @@ export const updateMessage = async(req, res) => {
             },
             data: {
                 text,
-                image
+                imageUrl
             }
         })
 
