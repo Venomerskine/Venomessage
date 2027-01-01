@@ -191,6 +191,12 @@ export const createDirectConversation = async(req, res) => {
             })
         }
 
+        if(!Number.isInteger(recipientId) || recipientId <= 0) {
+            return res.status(400).json({
+                message: "Invalid recipientId"
+            })
+        }
+
         const directKey = [userId, recipientId].sort((a,b) => a - b).join("-")
 
         const existingConversation = await prisma.conversation.findUnique({
@@ -212,8 +218,8 @@ export const createDirectConversation = async(req, res) => {
                 type: "DIRECT",
                 participants: {
                     create: [
-                        {userid: userId},
-                        {userid: recipientId}
+                        {userId},
+                        {userId: recipientId}
                     ]
                 }
             }
