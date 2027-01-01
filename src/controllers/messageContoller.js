@@ -49,7 +49,24 @@ export const createMessage = async(req, res) => {
     try {
 
         const userId = req.userId 
+
         const {conversationId, text, imageUrl  } = req.body
+
+        const participant = await prisma.conversationParticipant.findUnique({
+            where: {
+                conversationId_userId: {
+                    conversationId,
+                    userId
+                }
+            }
+        });
+
+        if (!participant) {
+            return res.status(403).json({
+                message: "You are not a participant of this conversation"
+            })
+        }
+
         if (!conversationId) {
             return res.status(400).json({
                 message: "conversationId is required"
