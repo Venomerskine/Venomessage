@@ -3,12 +3,9 @@ import express from "express";
 import userRoutes from "./routes/user.routes.js";
 import messageRoutes from "./routes/message.route.js";
 import cors from "cors";
-import { fileURLToPath } from "node:url";
 
 const app = express();
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 app.use(cors({
   origin: process.env.CLIENT_URL,
