@@ -3,9 +3,10 @@ import express from "express";
 import userRoutes from "./routes/user.routes.js";
 import messageRoutes from "./routes/message.route.js";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 
 const app = express();
-
+app.use(cookieParser());
 
 app.use(cors({
   origin: process.env.CLIENT_URL,
