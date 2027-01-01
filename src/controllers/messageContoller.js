@@ -84,7 +84,7 @@ export const createMessage = async(req, res) => {
                 senderId: userId,
                 conversationId,
                 text,
-                imageUrl
+                imageUrl,
             },
 
             select: {
@@ -96,7 +96,16 @@ export const createMessage = async(req, res) => {
                 createdAt: true,
             }
 
-        })
+        });
+
+        await prisma.conversation.update({
+            where: {
+                id: conversationId
+            },
+            data: {
+                updatedAt: new Date()
+            }
+        });
 
         res.status(201).json({
             message: "Message sent succesfully", 
@@ -176,6 +185,14 @@ export const updateMessage = async(req, res) => {
                 imageUrl,
                 isEdited: true,
                 editedAt: new Date()
+            }
+        })
+        await prisma.conversation.update({
+            where: {
+                id: conversationId  
+            },
+            data: {
+                updatedAt: new Date()
             }
         })
 
