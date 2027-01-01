@@ -12,6 +12,24 @@ export const authenticateToken = async (req, res, next) => {
 
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
+        const user = await prisma.user.findUnique({
+            where: {
+                id: Number(decoded.sub)
+            },
+            select: {
+                id: true,
+                username: true,
+                isActive: true
+            }
+        });
+
+        if (!user || !user.isActive) {
+            return res.status(401).json({
+                success: false,
+                message: "Account is inactive or does not exist"
+            });
+        }
+
         req.userId = Number(decoded.sub);
 
         next();
