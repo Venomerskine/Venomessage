@@ -173,7 +173,9 @@ export const updateMessage = async(req, res) => {
             },
             data: {
                 text,
-                imageUrl
+                imageUrl,
+                isEdited: true,
+                editedAt: new Date()
             }
         })
 
