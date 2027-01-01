@@ -25,7 +25,6 @@ const conversationSelect = {
             createdAt: "desc"
         },
         take: 30,
-        ...(cursor && {skip: 1, cursor: {id: cursor}}),
         select: {
             id: true,
             senderId: true,
