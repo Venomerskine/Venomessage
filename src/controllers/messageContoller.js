@@ -468,9 +468,30 @@ export const addGroupParticipant = async(req, res) => {
         }))
     });
 
+    const participants = await prisma.conversationParticipant.findMany({
+        where: {
+            conversationId: Number(conversationId),
+            userId: {
+                in: participantIds
+            }
+        },
+        select: {
+            userId: true,
+            role: true,
+            user: {
+                select: {
+                    id: true,
+                    username: true,
+                    profilePic: true
+                }
+            }
+        }
+    });
+
     res.status(200).json({
         message: "Participants added successfully",
-        addedCount: addedParticipants.count
+        addedCount: addedParticipants.count,
+        participants
     });
 
     } catch (err) {
